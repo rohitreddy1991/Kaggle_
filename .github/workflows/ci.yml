@@ -21,8 +21,10 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Train and evaluate
+        env:
+          MLFLOW_TRACKING_URI: sqlite:///ci_mlflow.db
         run: |
-          rm -rf mlruns mlartifacts mlflow.db
+          rm -rf mlruns mlartifacts mlflow.db ci_mlflow.db
           python train.py
 
       - name: CML report
