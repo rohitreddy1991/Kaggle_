@@ -1,0 +1,42 @@
+name: CI/CD using CML
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: iterative/setup-cml@v2
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Train and evaluate
+        run: python train.py
+
+      - name: CML report
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "# Student Risk Prediction Results" > report.md
+          cat metrics.txt >> report.md
+          echo '\![](./plots/results.png)' >> report.md
+          cml comment create report.md
+
+      - name: Build Docker image
+        run: docker build -t student-risk-api .
+
+      - name: Run container and smoke test
+        run: |
+          docker run -d -p 8000:8000 student-risk-api
+          sleep 10
+          curl -f http://localhost:8000/

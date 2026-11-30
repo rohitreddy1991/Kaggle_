@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+mlruns/
+mlartifacts/
+model.pkl
+__pycache__/
+wheels/
+
