@@ -32,9 +32,19 @@ jobs:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "# Student Risk Prediction Results" > report.md
+          echo '```' >> report.md
           cat metrics.txt >> report.md
-          echo '\![](./plots/results.png)' >> report.md
+          echo '```' >> report.md
+          cat report.md >> $GITHUB_STEP_SUMMARY
           cml comment create report.md
+      
+      - name: Upload confusion matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-report
+          path: |
+            plots/results.png
+            metrics.txt
 
       - name: Build Docker image
         run: docker build -t student-risk-api .
