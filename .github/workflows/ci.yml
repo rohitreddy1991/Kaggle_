@@ -21,7 +21,9 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Train and evaluate
-        run: python train.py
+        run: |
+          rm -rf mlruns mlartifacts mlflow.db
+          python train.py
 
       - name: CML report
         env:
